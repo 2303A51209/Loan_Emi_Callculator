@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature-Rich India Loan EMI Calculator</title>
+    <!-- ADDED: Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        /* === INDIAN-INSPIRED COLOR PALETTE === */
+        :root {
+            --saffron: #FF9933;
+            --peacock: #138186;
+            --gold: #DAA520;
+            --primary-grad: linear-gradient(135deg, #138186 0%, #0a9396 50%, #08bdba 100%);
+            --accent-grad: linear-gradient(135deg, #FF9933 0%, #ff6f00 100%);
+            --success-grad: linear-gradient(135deg, #2d6a4f 0%, #52b788 100%);
+            
+            /* Light Theme */
+            --bg-primary: #f8f9fb;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f0f4f8;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-tertiary: #718096;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(19, 129, 134, 0.08);
+            --shadow-md: 0 4px 16px rgba(19, 129, 134, 0.12);
+            --shadow-lg: 0 8px 32px rgba(19, 129, 134, 0.16);
+            --input-bg: #ffffff;
+            --table-hover: #e6f7f7;
+            --danger-text: #e53e3e;
+            --danger-bg: #fff5f5;
+            --danger-border: #feb2b2;
+            --modal-overlay: rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f2e;
+            --bg-tertiary: #252a3a;
+            --text-primary: #e4e7eb;
+            --text-secondary: #b4bcc8;
+            --text-tertiary: #8892a0;
+            --border-color: #2d3748;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --input-bg: #252a3a;
+            --table-hover: #2a3545;
+            --danger-text: #fc8181;
+            --danger-bg: rgba(229, 62, 62, 0.1);
+            --danger-border: rgba(229, 62, 62, 0.3);
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* === AUTHENTICATION PAGES === */
+        .auth-container {
+            max-width: 440px;
+            margin: 80px auto;
+            padding: 48px;
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .auth-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: var(--primary-grad);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .auth-container h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .auth-container .subtitle {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        #loginError, #signupError {
+            color: var(--danger-text);
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #loginError span, #signupError span {
+            font-weight: 500;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .auth-toggle span {
+            color: var(--peacock);
+            cursor: pointer;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .auth-toggle span:hover {
+            color: var(--saffron);
+        }
+
+        /* === APP HEADER === */
+        .app-header {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 20px 32px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .app-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .app-logo {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-grad);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        #welcomeMessage {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s;
+            color: var(--text-primary);
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--peacock);
+            transform: translateY(-2px);
+        }
+
+        #logoutButton {
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #logoutButton:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--peacock);
+            color: var(--peacock);
+        }
+
+        /* === TABS === */
+        .tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tab-btn {
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        .tab-btn.active {
+            color: var(--peacock);
+            border-bottom-color: var(--peacock);
+        }
+        .tab-content {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        /* === LAYOUT === */
+        .main-content {
+            display: grid;
+            grid-template-columns: 480px 1fr;
+            gap: 24px;
+        }
+        
+        /* New Compare Layout */
+        .compare-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .compare-results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .compare-card {
+            background: var(--bg-tertiary);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+        }
+        .compare-card h3 {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        .compare-card .amount {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .compare-card .winner-badge {
+            display: inline-block;
+            background: var(--success-grad);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin: 0 auto;
+            text-align: center;
+            display: block;
+        }
+
+        .calculator-column, .results-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* === CARD COMPONENT === */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-grad);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        /* === FORM ELEMENTS === */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+        }
+        
+        .form-group .label-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--peacock);
+            box-shadow: 0 0 0 4px rgba(19, 129, 134, 0.1);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-prefix,
+        .input-suffix {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--peacock);
+            pointer-events: none; /* So you can click in the input */
+        }
+
+        .input-prefix { left: 16px; }
+        .input-suffix { right: 16px; }
+
+        .input-group.has-prefix input {
+            padding-left: 52px; /* 16px (base) + 20px (char) + 16px (gap) */
+        }
+        .input-group.suffix input {
+            padding-left: 16px;
+            padding-right: 44px;
+        }
+        
+        /* Show Password Toggle */
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Tenure Toggle Switch */
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+        }
+        .toggle-switch input { display: none; }
+        .toggle-switch label {
+            cursor: pointer;
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: var(--border-color);
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+        .toggle-switch label::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+        }
+        .toggle-switch input:checked + label {
+            background: var(--peacock);
+        }
+        .toggle-switch input:checked + label::after {
+            transform: translateX(18px);
+        }
+        .toggle-switch span.active {
+            color: var(--text-primary);
+        }
+
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            margin-top: 12px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--peacock);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(19, 129, 134, 0.3);
+            transition: all 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 2px 12px rgba(19, 129, 134, 0.5);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--peacock);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(19, 129, 134, 0.3);
+        }
+
+        /* === BUTTONS === */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background: var(--primary-grad);
+            color: white;
+            box-shadow: 0 4px 12px rgba(19, 129, 134, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(19, 129, 134, 0.35);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--peacock);
+            color: var(--peacock);
+        }
+        .btn-success {
+            background: var(--success-grad);
+            color: white;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.25);
+            width: 100%;
+            margin-top: 16px;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 106, 79, 0.35);
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+        .btn-danger {
+            background: var(--danger-text);
+            color: white;
+        }
+        .btn-danger:hover { background: #c53030; }
+        [data-theme="dark"] .btn-danger:hover { background: #e53e3e; }
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover { background: var(--border-color); }
+        
+        /* Schedule Toggle Buttons */
+        .schedule-toggle {
+            display: flex;
+            gap: 8px;
+            background: var(--bg-tertiary);
+            padding: 6px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+        .schedule-toggle .btn {
+            width: auto;
+            background: transparent;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            padding: 6px 16px;
+            box-shadow: none;
+        }
+        .schedule-toggle .btn.active {
+            background: var(--bg-secondary);
+            color: var(--peacock);
+            box-shadow: var(--shadow-sm);
+        }
+
+
+        /* === SUMMARY CARDS === */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .summary-card {
+            background: var(--primary-grad);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(19, 129, 134, 0.2);
+            transition: transform 0.2s;
+        }
+        .summary-card:hover { transform: translateY(-4px); }
+        .summary-card h3 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-card .amount {
+            font-size: 22px;
+            font-weight: 700;
+            word-break: break-word;
+        }
+        .summary-card:nth-child(2) { background: var(--accent-grad); }
+        .summary-card:nth-child(3) { background: var(--success-grad); }
+
+        /* === CHART === */
+        .chart-container {
+            text-align: center;
+            padding: 20px 0;
+            position: relative;
+        }
+        #pieChart {
+            max-width: 250px;
+            max-height: 250px;
+            width: 100%;
+            height: auto;
+            margin: 0 auto;
+        }
+        .chart-legend {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* === SAVED LOANS === */
+        #savedLoansList {
+            list-style: none;
+            padding: 0;
+            max-height: 450px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-color) transparent;
+        }
+        #savedLoansList::-webkit-scrollbar { width: 6px; }
+        #savedLoansList::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        .loan-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: var(--bg-tertiary);
+            transition: all 0.2s;
+        }
+        .loan-item:hover {
+            border-color: var(--peacock);
+            background: var(--input-bg);
+            transform: translateX(4px);
+        }
+        .loan-item-details strong {
+            font-size: 16px;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .loan-item-details span {
+            font-size: 13px;
+            color: var(--text-tertiary);
+        }
+        .loan-item-actions { display: flex; gap: 8px; }
+        #noLoansMessage {
+            text-align: center;
+            color: var(--text-tertiary);
+            padding: 40px 20px;
+            font-size: 14px;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+        }
+
+        /* === TABLE === */
+        .table-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .table-actions .btn { width: auto; }
+        .table-wrapper {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-color) transparent;
+        }
+        .table-wrapper::-webkit-scrollbar { width: 8px; }
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-primary);
+        }
+        thead {
+            background: var(--primary-grad);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        th {
+            padding: 16px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        th:first-child { text-align: left; }
+        td {
+            padding: 14px 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: var(--peacock);
+        }
+        tbody tr:nth-child(even) { background: var(--bg-tertiary); }
+        tbody tr:hover { background: var(--table-hover); }
+
+        /* === NOTE === */
+        .note {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+            border-left: 4px solid var(--gold);
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-top: 24px;
+            color: #856404;
+            font-size: 14px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+        [data-theme="dark"] .note {
+            background: rgba(218, 165, 32, 0.15);
+            color: #f0c674;
+        }
+        .note::before { content: "💡"; font-size: 20px; }
+
+        /* === PLACEHOLDER === */
+        #placeholder {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        #placeholder p:first-child { font-size: 64px; margin-bottom: 16px; }
+        #placeholder p:last-child { font-size: 15px; }
+
+        /* === CUSTOM MODAL === */
+        #modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease-out;
+        }
+        #modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 32px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            transform: scale(0.95);
+            transition: transform 0.2s ease-out;
+        }
+        #modal.visible .modal-content {
+            transform: scale(1);
+        }
+        #modal-message {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        #modal-close {
+            width: 100%;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 1200px) {
+            .main-content { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 992px) {
+            /* For Compare Tab */
+            .compare-content { grid-template-columns: 1fr; }
+            .compare-results-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .auth-container {
+                margin: 40px auto;
+                padding: 32px 24px;
+            }
+            .app-header { padding: 16px 20px; }
+            .app-header-left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .app-header h1 { font-size: 20px; }
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            #welcomeMessage { display: none; }
+            .card { padding: 24px; }
+            .card-header {
+                padding-bottom: 16px;
+                margin-bottom: 24px;
+            }
+            .summary { grid-template-columns: 1fr; }
+            .btn-group { grid-template-columns: 1fr; }
+            .loan-item {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            .loan-item-actions { width: 100%; }
+            .loan-item-actions .btn { flex: 1; }
+            .table-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .table-actions .btn { width: 100%; }
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        #appPage .card { animation: slideIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+
+    <!-- ======== LOGIN PAGE ======== -->
+    <div id="loginPage" class="auth-container">
+        <div class="auth-header">
+            <div class="auth-icon">🏦</div>
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Login to manage your loan calculations</p>
+        </div>
+        <div id="loginError" class="hidden">⚠️ <span></span></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" placeholder="Enter your username" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" data-target="loginPassword">👁️</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+        </form>
+        <div class="auth-toggle">
+            Don't have an account? <span id="showSignup">Sign up</span>
+        </div>
+    </div>
+
+    <!-- ======== SIGNUP PAGE ======== -->
+    <div id="signupPage" class="auth-container hidden">
+        <div class="auth-header">
+            <div class="auth-icon">🎯</div>
+            <h1>Create Account</h1>
+            <p class="subtitle">Start managing your loans effectively</p>
+        </div>
+        <div id="signupError" class="hidden">⚠️ <span></span></div>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="signupUsername">Username</label>
+                <input type="text" id="signupUsername" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <div class="input-group">
+                    <input type="password" id="signupPassword" placeholder="Create a password" required>
+                    <button type="button" class="password-toggle" data-target="signupPassword">👁️</button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+        <div class="auth-toggle">
+            Already have an account? <span id="showLogin">Login</span>
+        </div>
+    </div>
+
+    <!-- ======== MAIN APP PAGE ======== -->
+    <main id="appPage" class="container hidden">
+        <header class="app-header">
+            <div class="app-header-left">
+                <div class="app-logo">🏦</div>
+                <h1>Loan Dashboard</h1>
+            </div>
+            <div class="header-controls">
+                <span id="welcomeMessage"></span>
+                <button id="logoutButton">Logout</button>
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode">🌙</button>
+            </div>
+        </header>
+
+        <!-- TABS -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="calculator">📊 Calculator</button>
+            <button class="tab-btn" data-tab="compare">⚖️ Compare Loans</button>
+        </nav>
+
+        <!-- TAB 1: CALCULATOR -->
+        <div id="tab-calculator" class="tab-content">
+            <div class="main-content">
+                <!-- Left Column: Calculator + Saved Loans -->
+                <div class="calculator-column">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">🧮</div>
+                            <h2>EMI Calculator</h2>
+                        </div>
+                        <form id="loanForm">
+                            <div class="form-group">
+                                <label for="loanName">Loan Name</label>
+                                <input type="text" id="loanName" placeholder="e.g., HDFC Home Loan" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loanAmount">Loan Amount</label>
+                                <div class="input-group has-prefix">
+                                    <span class="input-prefix">₹ </span>
+                                    <input type="text" id="loanAmount" class="currency-input" value="5,00,000">
+                                </div>
+                                <input type="range" id="loanAmountSlider" min="10000" max="10000000" step="5000" value="500000">
+                            </div>
+                            <div class="form-group">
+                                <label for="interestRate">Annual Interest Rate</label>
+                                <div class="input-group suffix">
+                                    <input type="number" id="interestRate" value="8.5" step="0.1" min="0.1">
+                                    <span class="input-suffix">%</span>
+                                </div>
+                                <input type="range" id="interestRateSlider" min="1" max="25" step="0.1" value="8.5">
+                            </div>
+                            <div class="form-group">
+                                <div class="label-group">
+                                    <label for="tenure" id="tenureLabel">Loan Tenure (Years)</label>
+                                    <div class="toggle-switch">
+                                        <span id="tenureYearsText" class="active">Years</span>
+                                        <input type="checkbox" id="tenureTypeToggle">
+                                        <label for="tenureTypeToggle"></label>
+                                        <span id="tenureMonthsText">Months</span>
+                                    </div>
+                                </div>
+                                <input type="number" id="tenure" value="5" min="1">
+                                <input type="range" id="tenureSlider" min="1" max="30" step="1" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="processingFee">Processing Fee (Optional)</label>
+                                <div class="input-group has-prefix">
+                                    <span class="input-prefix">₹ </span>
+                                    <input type="text" id="processingFee" class="currency-input" placeholder="e.g., 5,000" value="0">
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Calculate EMI</button>
+                                <button type="button" class="btn btn-outline" id="resetBtn">Reset</button>
+                            </div>
+                            <button type="button" class="btn btn-success hidden" id="saveLoanBtn">
+                                💾 Save Calculation
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="card" id="savedLoansCard">
+                        <div class="card-header">
+                            <div class="card-icon">📁</div>
+                            <h2>My Saved Loans</h2>
+                        </div>
+                        <ul id="savedLoansList">
+                            <li id="noLoansMessage">No saved loans yet. Calculate and save your first loan!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Results + Schedule -->
+                <div class="results-column">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon">📈</div>
+                            <h2>EMI Summary</h2>
+                        </div>
+                        <div id="results" class="hidden">
+                            <div class="summary">
+                                <div class="summary-card">
+                                    <h3>Monthly EMI</h3>
+                                    <div class="amount" id="emiAmount">₹0</div>
+                                </div>
+                                <div class="summary-card">
+                                    <h3>Total Interest</h3>
+                                    <div class="amount" id="totalInterest">₹0</div>
+                                </div>
+                                <div class="summary-card">
+                                    <h3>Total Payment</h3>
+                                    <div class="amount" id="totalAmount">₹0</div>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="pieChart"></canvas>
+                                <div class="chart-legend">
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: var(--peacock);"></div>
+                                        <span>Principal: <strong id="principalPercent">0%</strong></span>
+                                    </div>
+                                    <div class="legend-item">
+                                        <div class="legend-color" style="background: var(--saffron);"></div>
+                                        <span>Interest: <strong id="interestPercent">0%</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="note">
+                                <strong>Note:</strong> Indicative calculation. Actual EMI varies by bank/lender.
+                            </div>
+                        </div>
+                        <div id="placeholder">
+                            <p>📊</p>
+                            <p>Enter details & click Calculate</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card hidden" id="breakdownCard">
+                        <div class="table-actions">
+                            <div class="card-header" style="padding: 0; margin: 0; border: none;">
+                                <div class="card-icon">🗓️</div>
+                                <h2>Payment Schedule</h2>
+                            </div>
+                            <div class="schedule-toggle">
+                                <button class="btn btn-small active" id="monthlyViewBtn">Monthly</button>
+                                <button class="btn btn-small" id="yearlyViewBtn">Yearly</button>
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="scheduleTable">
+                                <thead>
+                                    <tr id="scheduleHead">
+                                        <th>Month</th>
+                                        <th>Principal</th>
+                                        <th>Interest</th>
+                                        <th>Total Payment</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="breakdownTable"></tbody>
+                            </table>
+                        </div>
+                        <button class="btn btn-primary btn-small" id="downloadBtn" style="width: auto; margin-top: 20px;">
+                            📥 Download CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: COMPARE LOANS -->
+        <div id="tab-compare" class="tab-content hidden">
+            <div class="compare-content">
+                <!-- Loan 1 Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">1️⃣</div>
+                        <h2>Loan 1</h2>
+                    </div>
+                    <form id="compareLoan1Form">
+                        <div class="form-group">
+                            <label for="loanAmount1">Loan Amount</label>
+                            <div class="input-group has-prefix">
+                                <span class="input-prefix">₹ </span>
+                                <input type="text" id="loanAmount1" class="currency-input" value="10,00,000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="interestRate1">Annual Interest Rate</label>
+                            <div class="input-group suffix">
+                                <input type="number" id="interestRate1" value="8.0" step="0.1" min="0.1">
+                                <span class="input-suffix">%</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tenure1">Loan Tenure (Years)</label>
+                            <input type="number" id="tenure1" value="10" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="processingFee1">Processing Fee (Optional)</label>
+                            <div class="input-group has-prefix">
+                                <span class="input-prefix">₹ </span>
+                                <input type="text" id="processingFee1" class="currency-input" value="0">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Loan 2 Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">2️⃣</div>
+                        <h2>Loan 2</h2>
+                    </div>
+                    <form id="compareLoan2Form">
+                        <div class="form-group">
+                            <label for="loanAmount2">Loan Amount</label>
+                            <div class="input-group has-prefix">
+                                <span class="input-prefix">₹ </span>
+                                <input type="text" id="loanAmount2" class="currency-input" value="10,00,000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="interestRate2">Annual Interest Rate</label>
+                            <div class="input-group suffix">
+                                <input type="number" id="interestRate2" value="7.5" step="0.1" min="0.1">
+                                <span class="input-suffix">%</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="tenure2">Loan Tenure (Years)</label>
+                            <input type="number" id="tenure2" value="10" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="processingFee2">Processing Fee (Optional)</label>
+                            <div class="input-group has-prefix">
+                                <span class="input-prefix">₹ </span>
+                                <input type="text" id="processingFee2" class="currency-input" value="5,000">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="compareBtn" style="width: 100%; max-width: 400px; margin: 16px auto 0;">
+                ⚖️ Compare Now
+            </button>
+
+            <!-- Compare Results -->
+            <div id="compareResultsCard" class="card hidden" style="margin-top: 24px;">
+                <div class="card-header">
+                    <div class="card-icon">🏆</div>
+                    <h2>Comparison Summary</h2>
+                </div>
+                <div class="compare-results-grid">
+                    <!-- EMI -->
+                    <div class="compare-card">
+                        <h3>Monthly EMI</h3>
+                        <div class="amount" id="compareEmi1">₹0</div>
+                        <div id="compareEmi1Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Monthly EMI</h3>
+                        <div class="amount" id="compareEmi2">₹0</div>
+                        <div id="compareEmi2Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Difference</h3>
+                        <div class="amount" id="compareEmiDiff" style="color: var(--peacock);">₹0</div>
+                    </div>
+                    <!-- Total Interest -->
+                    <div class="compare-card">
+                        <h3>Total Interest</h3>
+                        <div class="amount" id="compareInterest1">₹0</div>
+                        <div id="compareInterest1Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Total Interest</h3>
+                        <div class="amount" id="compareInterest2">₹0</div>
+                        <div id="compareInterest2Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Difference</h3>
+                        <div class="amount" id="compareInterestDiff" style="color: var(--peacock);">₹0</div>
+                    </div>
+                    <!-- Total Payment -->
+                    <div class="compare-card">
+                        <h3>Total Payment (+ Fee)</h3>
+                        <div class="amount" id="compareTotal1">₹0</div>
+                        <div id="compareTotal1Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Total Payment (+ Fee)</h3>
+                        <div class="amount" id="compareTotal2">₹0</div>
+                        <div id="compareTotal2Badge"></div>
+                    </div>
+                    <div class="compare-card">
+                        <h3>Difference</h3>
+                        <div class="amount" id="compareTotalDiff" style="color: var(--peacock);">₹0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======== CUSTOM ALERT MODAL ======== -->
+    <div id="modal" class="hidden">
+        <div class="modal-content">
+            <h2 style="color: var(--peacock); margin-bottom: 16px;">Notification</h2>
+            <p id="modal-message">This is an alert message!</p>
+            <button id="modal-close" class="btn btn-primary" style="margin-top: 24px;">OK</button>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. STATE & SELECTORS ---
+            let currentCalculation = null;
+            let currentUser = null;
+            let currentCsvData = [];
+            let currentLoadedLoanId = null;
+            let mainChartInstance = null;
+            let currentScheduleView = 'monthly'; // 'monthly' or 'yearly'
+
+            // Page Containers
+            const loginPage = document.getElementById('loginPage');
+            const signupPage = document.getElementById('signupPage');
+            const appPage = document.getElementById('appPage');
+
+            // Auth Forms & Toggles
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const loginError = document.getElementById('loginError');
+            const signupError = document.getElementById('signupError');
+            const showSignup = document.getElementById('showSignup');
+            const showLogin = document.getElementById('showLogin');
+
+            // App Header
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const logoutButton = document.getElementById('logoutButton');
+            const themeToggle = document.getElementById('themeToggle');
+
+            // Tabs
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            // Loan Calculator
+            const loanForm = document.getElementById('loanForm');
+            const loanNameInput = document.getElementById('loanName');
+            const loanAmountInput = document.getElementById('loanAmount');
+            const loanAmountSlider = document.getElementById('loanAmountSlider');
+            const interestRateInput = document.getElementById('interestRate');
+            const interestRateSlider = document.getElementById('interestRateSlider');
+            const tenureInput = document.getElementById('tenure');
+            const tenureSlider = document.getElementById('tenureSlider');
+            const tenureTypeToggle = document.getElementById('tenureTypeToggle');
+            const tenureLabel = document.getElementById('tenureLabel');
+            const tenureYearsText = document.getElementById('tenureYearsText');
+            const tenureMonthsText = document.getElementById('tenureMonthsText');
+            const processingFeeInput = document.getElementById('processingFee');
+            const resetBtn = document.getElementById('resetBtn');
+            const saveLoanBtn = document.getElementById('saveLoanBtn');
+
+            // Results
+            const resultsDiv = document.getElementById('results');
+            const placeholderDiv = document.getElementById('placeholder');
+            const emiAmountEl = document.getElementById('emiAmount');
+            const totalInterestEl = document.getElementById('totalInterest');
+            const totalAmountEl = document.getElementById('totalAmount');
+            const principalPercentEl = document.getElementById('principalPercent');
+            const interestPercentEl = document.getElementById('interestPercent');
+            
+            // Schedule & Download
+            const breakdownCard = document.getElementById('breakdownCard');
+            const breakdownTableBody = document.getElementById('breakdownTable');
+            const scheduleHead = document.getElementById('scheduleHead');
+            const monthlyViewBtn = document.getElementById('monthlyViewBtn');
+            const yearlyViewBtn = document.getElementById('yearlyViewBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            // Saved Loans
+            const savedLoansList = document.getElementById('savedLoansList');
+            const noLoansMessage = document.getElementById('noLoansMessage');
+
+            // Compare Tab
+            const compareBtn = document.getElementById('compareBtn');
+            const compareResultsCard = document.getElementById('compareResultsCard');
+            
+            // Sliders for dynamic update
+            const sliders = document.querySelectorAll('input[type="range"]');
+            // Currency inputs
+            const currencyInputs = document.querySelectorAll('.currency-input');
+
+            // Password Toggles
+            const passwordToggles = document.querySelectorAll('.password-toggle');
+            
+            // Custom Modal
+            const modal = document.getElementById('modal');
+            const modalMessage = document.getElementById('modal-message');
+            const modalClose = document.getElementById('modal-close');
+
+            // --- 2. AUTHENTICATION LOGIC ---
+
+            function showPage(pageId) {
+                [loginPage, signupPage, appPage].forEach(page => page.classList.add('hidden'));
+                document.getElementById(pageId)?.classList.remove('hidden');
+            }
+
+            function showAuthError(el, message) {
+                const span = el.querySelector('span');
+                if (span) span.textContent = message;
+                el.classList.remove('hidden');
+            }
+
+            function handleLogin(e) {
+                e.preventDefault();
+                loginError.classList.add('hidden');
+                const username = loginForm.loginUsername.value;
+                const password = loginForm.loginPassword.value;
+                
+                const users = JSON.parse(localStorage.getItem('emi_users')) || [];
+                const user = users.find(u => u.username === username && u.password === password);
+
+                if (user) {
+                    localStorage.setItem('emi_currentUser', username);
+                    currentUser = username;
+                    loadApp();
+                    loginForm.reset();
+                } else {
+                    showAuthError(loginError, 'Invalid username or password.');
+                }
+            }
+
+            function handleSignup(e) {
+                e.preventDefault();
+                signupError.classList.add('hidden');
+                const username = signupForm.signupUsername.value;
+                const password = signupForm.signupPassword.value;
+
+                if (!username || !password) {
+                    showAuthError(signupError, 'Username and Password are required.');
+                    return;
+                }
+
+                const users = JSON.parse(localStorage.getItem('emi_users')) || [];
+                const userExists = users.some(u => u.username === username);
+
+                if (userExists) {
+                    showAuthError(signupError, 'Username already taken.');
+                } else {
+                    users.push({ username, password });
+                    localStorage.setItem('emi_users', JSON.stringify(users));
+                    localStorage.setItem(`emi_loans_${username}`, JSON.stringify([]));
+                    localStorage.setItem('emi_currentUser', username);
+                    currentUser = username;
+                    loadApp();
+                    signupForm.reset();
+                }
+            }
+
+            function handleLogout() {
+                localStorage.removeItem('emi_currentUser');
+                currentUser = null;
+                resetCalculator();
+                showPage('loginPage');
+            }
+
+            function loadApp() {
+                welcomeMessage.textContent = `Welcome, ${currentUser}!`;
+                renderSavedLoans();
+                sliders.forEach(updateSliderTrack);
+                showPage('appPage');
+            }
+
+            // --- 3. TAB NAVIGATION ---
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update buttons
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Show content
+                    const tabId = button.dataset.tab;
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+                });
+            });
+
+            // --- 4. LOAN DATA MANAGEMENT (SAVE/LOAD/DELETE) ---
+
+            function getSavedLoans() {
+                if (!currentUser) return [];
+                return JSON.parse(localStorage.getItem(`emi_loans_${currentUser}`)) || [];
+            }
+
+            function handleSaveLoan() {
+                const loanName = loanNameInput.value;
+                if (!loanName) {
+                    showAlert('Please enter a "Loan Name" to save the calculation.');
+                    loanNameInput.focus();
+                    return;
+                }
+                if (!currentCalculation) {
+                    showAlert('Please calculate an EMI first before saving.');
+                    return;
+                }
+
+                const loans = getSavedLoans();
+                
+                // Check if this is an UPDATE or a NEW save
+                if (currentLoadedLoanId) {
+                    // This is an update
+                    const index = loans.findIndex(l => l.id === currentLoadedLoanId);
+                    if (index > -1) {
+                        loans[index] = {
+                            id: currentLoadedLoanId,
+                            name: loanName,
+                            ...currentCalculation.params
+                        };
+                    }
+                    showAlert('Loan calculation updated successfully!');
+                } else {
+                    // This is a new save
+                    const newLoan = {
+                        id: Date.now(),
+                        name: loanName,
+                        ...currentCalculation.params
+                    };
+                    loans.push(newLoan);
+                    showAlert('Loan calculation saved successfully!');
+                }
+                
+                localStorage.setItem(`emi_loans_${currentUser}`, JSON.stringify(loans));
+                renderSavedLoans();
+                // After saving/updating, reset the loaded ID
+                resetLoadedLoanState();
+            }
+            
+            function resetLoadedLoanState() {
+                currentLoadedLoanId = null;
+                saveLoanBtn.textContent = '💾 Save Calculation';
+            }
+
+            function renderSavedLoans() {
+                const loans = getSavedLoans();
+                savedLoansList.innerHTML = ''; // Clear list
+
+                if (loans.length === 0) {
+                    savedLoansList.appendChild(noLoansMessage);
+                    return;
+                }
+
+                loans.forEach(loan => {
+                    const li = document.createElement('li');
+                    li.className = 'loan-item';
+                    const tenureText = loan.isMonths ? `${loan.y} Months` : `${loan.y} Years`;
+                    li.innerHTML = `
+                        <div class="loan-item-details">
+                            <strong>${loan.name}</strong>
+                            <span>${formatIndianCurrency(loan.p)} @ ${loan.r}% for ${tenureText}</span>
+                        </div>
+                        <div class="loan-item-actions">
+                            <button class="btn btn-secondary btn-small load-btn" data-id="${loan.id}">Load</button>
+                            <button class="btn btn-danger btn-small delete-btn" data-id="${loan.id}">Delete</button>
+                        </div>
+                    `;
+                    savedLoansList.appendChild(li);
+                });
+            }
+
+            function handleSavedListClick(e) {
+                const id = Number(e.target.dataset.id);
+                if (!id) return;
+
+                if (e.target.classList.contains('load-btn')) {
+                    const loans = getSavedLoans();
+                    const loan = loans.find(l => l.id === id);
+                    if (loan) {
+                        loanNameInput.value = loan.name;
+                        loanAmountInput.value = formatForInput(loan.p);
+                        interestRateInput.value = loan.r;
+                        
+                        // Handle new tenure type
+                        tenureTypeToggle.checked = loan.isMonths || false;
+                        updateTenureFields(loan.isMonths || false);
+                        tenureInput.value = loan.y;
+                        
+                        processingFeeInput.value = formatForInput(loan.fee || 0);
+                        
+                        // Run calculation
+                        runCalculation();
+                        // Update all sliders
+                        sliders.forEach(updateSliderTrack);
+                        
+                        // Set state for "Update"
+                        currentLoadedLoanId = loan.id;
+                        saveLoanBtn.textContent = '💾 Update Calculation';
+                    }
+                }
+
+                if (e.target.classList.contains('delete-btn')) {
+                    if (confirm('Are you sure you want to delete this saved loan?')) {
+                        let loans = getSavedLoans();
+                        loans = loans.filter(l => l.id !== id);
+                        localStorage.setItem(`emi_loans_${currentUser}`, JSON.stringify(loans));
+                        renderSavedLoans();
+                    }
+                }
+            }
+
+            // --- 5. CALCULATOR CORE LOGIC ---
+            
+            // Helper to strip commas
+            function cleanCurrency(value) {
+                return Number(value.replace(/,/g, ''));
+            }
+
+            function formatIndianCurrency(amount) {
+                if (isNaN(amount)) amount = 0;
+                const formatted = Math.abs(amount).toFixed(2);
+                const [integer, decimal] = formatted.split('.');
+                const lastThree = integer.substring(integer.length - 3);
+                const otherNumbers = integer.substring(0, integer.length - 3);
+                const result = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + (otherNumbers ? ',' : '') + lastThree;
+                return '₹ ' + result + (decimal ? '.' + decimal : '');
+            }
+
+            // Helper to format for input fields
+            function formatForInput(num) {
+                return num.toString().replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+            }
+            
+            // Auto-format currency inputs
+            function autoFormatCurrency(e) {
+                const input = e.target;
+                let value = input.value;
+                let cursor = input.selectionStart;
+                
+                let originalLength = value.length;
+                let originalCommas = (value.match(/,/g) || []).length;
+                
+                value = value.replace(/[^0-9]/g, ''); // Clean to just numbers
+                
+                if (value === "") {
+                    input.value = "";
+                    return;
+                }
+
+                let formatted = formatForInput(value);
+                input.value = formatted;
+                
+                let newLength = formatted.length;
+                let newCommas = (formatted.match(/,/g) || []).length;
+                
+                // Adjust cursor position
+                let commaDiff = newCommas - originalCommas;
+                if (commaDiff > 0 && newLength > originalLength) {
+                    cursor += commaDiff;
+                } else if (commaDiff < 0 && newLength < originalLength) {
+                    cursor += commaDiff; // This will be negative
+                }
+                
+                input.setSelectionRange(cursor, cursor);
+            }
+            
+            currencyInputs.forEach(input => {
+                input.addEventListener('input', autoFormatCurrency);
+                // Also format on focus out
+                input.addEventListener('blur', e => {
+                    let value = cleanCurrency(e.target.value);
+                    if(value === 0) e.target.value = '0';
+                    else e.target.value = formatForInput(value);
+                });
+            });
+
+
+            function syncInput(source, target) {
+                const sourceEl = document.getElementById(source);
+                const targetEl = document.getElementById(target);
+                if (!sourceEl || !targetEl) return;
+                
+                sourceEl.addEventListener('input', (e) => {
+                    // When syncing, format currency fields
+                    if (targetEl.classList.contains('currency-input')) {
+                        targetEl.value = formatForInput(e.target.value);
+                    } else {
+                        targetEl.value = e.target.value;
+                    }
+                    
+                    if (sourceEl.type === 'range') updateSliderTrack(sourceEl);
+                    if (targetEl.type === 'range') updateSliderTrack(targetEl);
+                    resetLoadedLoanState(); // Any manual change resets "update" state
+                });
+            }
+            
+            function updateSliderTrack(slider) {
+                if (!slider) return;
+                const min = parseFloat(slider.min) || 0;
+                const max = parseFloat(slider.max) || 100;
+                const val = parseFloat(slider.value) || 0;
+                const percent = ((val - min) / (max - min)) * 100;
+                
+                const peacock = "var(--peacock)";
+                const border = "var(--border-color)";
+                slider.style.background = `linear-gradient(to right, ${peacock} ${percent}%, ${border} ${percent}%)`;
+            }
+
+            function calculateEMI(p, r, y_in_years) {
+                const monthlyRate = r / 12 / 100;
+                const months = y_in_years * 12;
+                if (r === 0) return p / months;
+                if (months === 0) return 0;
+                const emi = (p * monthlyRate * Math.pow(1 + monthlyRate, months)) / 
+                            (Math.pow(1 + monthlyRate, months) - 1);
+                return emi;
+            }
+
+            function generateBreakdown(p, r, y_in_years, emi) {
+                breakdownTableBody.innerHTML = '';
+                scheduleHead.innerHTML = `
+                    <tr>
+                        <th>Month</th><th>Principal</th><th>Interest</th><th>Total Payment</th><th>Balance</th>
+                    </tr>`;
+                    
+                let balance = p;
+                const monthlyRate = r / 12 / 100;
+                const totalMonths = y_in_years * 12;
+                let data = [];
+
+                for (let month = 1; month <= totalMonths; month++) {
+                    const interest = balance * monthlyRate;
+                    const principal = emi - interest;
+                    balance -= principal;
+                    if (balance < 0.01) balance = 0;
+
+                    const row = breakdownTableBody.insertRow();
+                    row.insertCell(0).textContent = month;
+                    row.insertCell(1).textContent = formatIndianCurrency(principal);
+                    row.insertCell(2).textContent = formatIndianCurrency(interest);
+                    row.insertCell(3).textContent = formatIndianCurrency(emi);
+                    row.insertCell(4).textContent = formatIndianCurrency(balance);
+
+                    data.push([month, principal.toFixed(2), interest.toFixed(2), emi.toFixed(2), balance.toFixed(2)]);
+                }
+                return data;
+            }
+            
+            // NEW: Yearly breakdown
+            function generateYearlyBreakdown(p, r, y_in_years, emi) {
+                breakdownTableBody.innerHTML = '';
+                scheduleHead.innerHTML = `
+                    <tr>
+                        <th>Year</th><th>Principal Paid</th><th>Interest Paid</th><th>Total Payment</th><th>Balance</th>
+                    </tr>`;
+
+                let balance = p;
+                const monthlyRate = r / 12 / 100;
+                const totalMonths = y_in_years * 12;
+                let data = [];
+                let year = 1;
+                let yearlyPrincipal = 0;
+                let yearlyInterest = 0;
+
+                for (let month = 1; month <= totalMonths; month++) {
+                    const interest = balance * monthlyRate;
+                    const principal = emi - interest;
+                    balance -= principal;
+                    if (balance < 0.01) balance = 0;
+                    
+                    yearlyPrincipal += principal;
+                    yearlyInterest += interest;
+
+                    if (month % 12 === 0 || month === totalMonths) {
+                        const row = breakdownTableBody.insertRow();
+                        row.insertCell(0).textContent = year;
+                        row.insertCell(1).textContent = formatIndianCurrency(yearlyPrincipal);
+                        row.insertCell(2).textContent = formatIndianCurrency(yearlyInterest);
+                        row.insertCell(3).textContent = formatIndianCurrency(yearlyPrincipal + yearlyInterest);
+                        row.insertCell(4).textContent = formatIndianCurrency(balance);
+                        
+                        data.push([year, yearlyPrincipal.toFixed(2), yearlyInterest.toFixed(2), (yearlyPrincipal + yearlyInterest).toFixed(2), balance.toFixed(2)]);
+
+                        // Reset for next year
+                        year++;
+                        yearlyPrincipal = 0;
+                        yearlyInterest = 0;
+                    }
+                }
+                return data;
+            }
+
+            function renderPieChart(principal, interest) {
+                const canvas = document.getElementById('pieChart');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                
+                // Destroy previous chart if it exists
+                if (mainChartInstance) {
+                    mainChartInstance.destroy();
+                }
+
+                mainChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Principal', 'Interest'],
+                        datasets: [{
+                            data: [principal, interest],
+                            backgroundColor: [
+                                getComputedStyle(document.documentElement).getPropertyValue('--peacock').trim(),
+                                getComputedStyle(document.documentElement).getPropertyValue('--saffron').trim()
+                            ],
+                            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-secondary').trim(),
+                            borderWidth: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        let value = context.raw || 0;
+                                        return `${label}: ${formatIndianCurrency(value)}`;
+                                    }
+                                }
+                            }
+                        },
+                        animation: {
+                            animateScale: true,
+                            animateRotate: true
+                        }
+                    }
+                });
+            }
+
+            function runCalculation(e) {
+                if (e) e.preventDefault();
+                resetLoadedLoanState(); // Any new calculation resets "update" state
+
+                // Get parameters
+                const p = cleanCurrency(loanAmountInput.value);
+                const r = parseFloat(interestRateInput.value);
+                const tenureVal = parseFloat(tenureInput.value);
+                const isMonths = tenureTypeToggle.checked;
+                const fee = cleanCurrency(processingFeeInput.value) || 0;
+                
+                const y_in_years = isMonths ? (tenureVal / 12) : tenureVal;
+                
+                if (isNaN(p) || isNaN(r) || isNaN(y_in_years) || p <= 0 || r < 0 || y_in_years <= 0) {
+                    showAlert("Please enter valid positive numbers for Amount, Rate, and Tenure.");
+                    return;
+                }
+
+                const emi = calculateEMI(p, r, y_in_years);
+                const totalPayment = emi * (y_in_years * 12);
+                const totalInterest = totalPayment - p;
+                const totalWithFee = totalPayment + fee;
+
+                currentCalculation = {
+                    params: { p, r, y: tenureVal, fee, isMonths },
+                    results: { emi, totalInterest, totalPayment: totalWithFee }
+                };
+                
+                emiAmountEl.textContent = formatIndianCurrency(emi);
+                totalInterestEl.textContent = formatIndianCurrency(totalInterest);
+                totalAmountEl.textContent = formatIndianCurrency(totalWithFee);
+
+                const pPercent = totalPayment > 0 ? ((p / totalPayment) * 100).toFixed(1) : 0;
+                const iPercent = totalPayment > 0 ? ((totalInterest / totalPayment) * 100).toFixed(1) : 0;
+                principalPercentEl.textContent = pPercent + '%';
+                interestPercentEl.textContent = iPercent + '%';
+
+                resultsDiv.classList.remove('hidden');
+                breakdownCard.classList.remove('hidden');
+                placeholderDiv.classList.add('hidden');
+                saveLoanBtn.classList.remove('hidden');
+                
+                // Render chart and table
+                renderPieChart(p, totalInterest);
+                renderScheduleView(); // Renders monthly or yearly based on current view
+            }
+            
+            // NEW: Renders the correct schedule view
+            function renderScheduleView() {
+                if (!currentCalculation) return;
+                const { p, r, y, isMonths } = currentCalculation.params;
+                const emi = currentCalculation.results.emi;
+                const y_in_years = isMonths ? (y / 12) : y;
+
+                if (currentScheduleView === 'monthly') {
+                    currentCsvData = generateBreakdown(p, r, y_in_years, emi);
+                } else {
+                    currentCsvData = generateYearlyBreakdown(p, r, y_in_years, emi);
+                }
+            }
+
+            function resetCalculator() {
+                loanForm.reset();
+                loanAmountInput.value = '5,00,000';
+                processingFeeInput.value = '0';
+                tenureTypeToggle.checked = false;
+                updateTenureFields(false);
+                
+                sliders.forEach(updateSliderTrack);
+                
+                resultsDiv.classList.add('hidden');
+                breakdownCard.classList.add('hidden');
+                saveLoanBtn.classList.add('hidden');
+                placeholderDiv.classList.remove('hidden');
+                
+                currentCalculation = null;
+                currentCsvData = [];
+                resetLoadedLoanState();
+                breakdownTableBody.innerHTML = '';
+                if(mainChartInstance) mainChartInstance.destroy();
+            }
+            
+            // NEW: Update tenure fields based on toggle
+            function updateTenureFields(isMonths) {
+                if(isMonths) {
+                    tenureLabel.textContent = 'Loan Tenure (Months)';
+                    tenureYearsText.classList.remove('active');
+                    tenureMonthsText.classList.add('active');
+                    tenureSlider.min = 6;
+                    tenureSlider.max = 360; // 30 years
+                    tenureSlider.step = 1;
+                    if (tenureInput.value <= 30) {
+                        tenureInput.value = tenureInput.value * 12;
+                    }
+                    tenureSlider.value = tenureInput.value;
+                } else {
+                    tenureLabel.textContent = 'Loan Tenure (Years)';
+                    tenureYearsText.classList.add('active');
+                    tenureMonthsText.classList.remove('active');
+                    tenureSlider.min = 1;
+                    tenureSlider.max = 30;
+                    tenureSlider.step = 1;
+                    if (tenureInput.value > 30) {
+                        tenureInput.value = Math.round(tenureInput.value / 12);
+                    }
+                    tenureSlider.value = tenureInput.value;
+                }
+                updateSliderTrack(tenureSlider);
+            }
+
+            // --- 6. LOAN COMPARISON LOGIC ---
+            function runComparison() {
+                const p1 = cleanCurrency(document.getElementById('loanAmount1').value);
+                const r1 = parseFloat(document.getElementById('interestRate1').value);
+                const y1 = parseFloat(document.getElementById('tenure1').value);
+                const fee1 = cleanCurrency(document.getElementById('processingFee1').value) || 0;
+                
+                const p2 = cleanCurrency(document.getElementById('loanAmount2').value);
+                const r2 = parseFloat(document.getElementById('interestRate2').value);
+                const y2 = parseFloat(document.getElementById('tenure2').value);
+                const fee2 = cleanCurrency(document.getElementById('processingFee2').value) || 0;
+                
+                // Validate
+                if (isNaN(p1) || isNaN(r1) || isNaN(y1) || isNaN(p2) || isNaN(r2) || isNaN(y2)) {
+                    showAlert('Please fill all fields for both loans to compare.');
+                    return;
+                }
+                
+                // Calc Loan 1
+                const emi1 = calculateEMI(p1, r1, y1);
+                const totalPayment1 = emi1 * (y1 * 12);
+                const totalInterest1 = totalPayment1 - p1;
+                const totalWithFee1 = totalPayment1 + fee1;
+                
+                // Calc Loan 2
+                const emi2 = calculateEMI(p2, r2, y2);
+                const totalPayment2 = emi2 * (y2 * 12);
+                const totalInterest2 = totalPayment2 - p2;
+                const totalWithFee2 = totalPayment2 + fee2;
+                
+                // Update UI
+                document.getElementById('compareEmi1').textContent = formatIndianCurrency(emi1);
+                document.getElementById('compareEmi2').textContent = formatIndianCurrency(emi2);
+                document.getElementById('compareEmiDiff').textContent = formatIndianCurrency(Math.abs(emi1 - emi2));
+                
+                document.getElementById('compareInterest1').textContent = formatIndianCurrency(totalInterest1);
+                document.getElementById('compareInterest2').textContent = formatIndianCurrency(totalInterest2);
+                document.getElementById('compareInterestDiff').textContent = formatIndianCurrency(Math.abs(totalInterest1 - totalInterest2));
+                
+                document.getElementById('compareTotal1').textContent = formatIndianCurrency(totalWithFee1);
+                document.getElementById('compareTotal2').textContent = formatIndianCurrency(totalWithFee2);
+                document.getElementById('compareTotalDiff').textContent = formatIndianCurrency(Math.abs(totalWithFee1 - totalWithFee2));
+
+                // Clear old badges
+                document.querySelectorAll('.winner-badge').forEach(badge => badge.remove());
+                
+                // Add new badges
+                const winnerBadge = '<div class="winner-badge">🏆 Winner</div>';
+                if(emi1 < emi2) document.getElementById('compareEmi1Badge').innerHTML = winnerBadge;
+                if(emi2 < emi1) document.getElementById('compareEmi2Badge').innerHTML = winnerBadge;
+                
+                if(totalInterest1 < totalInterest2) document.getElementById('compareInterest1Badge').innerHTML = winnerBadge;
+                if(totalInterest2 < totalInterest1) document.getElementById('compareInterest2Badge').innerHTML = winnerBadge;
+                
+                if(totalWithFee1 < totalWithFee2) document.getElementById('compareTotal1Badge').innerHTML = winnerBadge;
+                if(totalWithFee2 < totalWithFee1) document.getElementById('compareTotal2Badge').innerHTML = winnerBadge;
+
+                compareResultsCard.classList.remove('hidden');
+            }
+
+            // --- 7. THEME & UTILITY ---
+
+            function toggleTheme() {
+                const isDark = document.body.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.body.removeAttribute('data-theme');
+                    themeToggle.textContent = '🌙';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.body.setAttribute('data-theme', 'dark');
+                    themeToggle.textContent = '☀️';
+                    localStorage.setItem('theme', 'dark');
+                }
+                if (!resultsDiv.classList.contains('hidden') && currentCalculation) {
+                    renderPieChart(currentCalculation.params.p, currentCalculation.results.totalInterest);
+                }
+            }
+
+            function downloadCSV() {
+                if (currentCsvData.length === 0) {
+                    showAlert("Please calculate an EMI first to generate a schedule.");
+                    return;
+                }
+                
+                let csvContent = "data:text/csv;charset=utf-8,";
+                
+                if (currentScheduleView === 'monthly') {
+                    csvContent += "Month,Principal,Interest,Total Payment,Balance\n";
+                } else {
+                    csvContent += "Year,Principal Paid,Interest Paid,Total Payment,Balance\n";
+                }
+                
+                currentCsvData.forEach(row => csvContent += row.join(",") + "\r\n");
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                const loanName = loanNameInput.value.trim().replace(/ /g, '_') || 'loan';
+                link.setAttribute("download", `${loanName}_${currentScheduleView}_schedule.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            // NEW: Show/Hide Password
+            passwordToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const targetInput = document.getElementById(toggle.dataset.target);
+                    if (targetInput.type === 'password') {
+                        targetInput.type = 'text';
+                        toggle.textContent = '🙈';
+                    } else {
+                        targetInput.type = 'password';
+                        toggle.textContent = '👁️';
+                    }
+                });
+            });
+            
+            // NEW: Custom Modal Logic
+            function showAlert(message) {
+                modalMessage.textContent = message;
+                modal.classList.add('visible');
+            }
+            modalClose.addEventListener('click', () => modal.classList.remove('visible'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.remove('visible');
+            });
+
+            // --- 8. EVENT BINDING & INITIALIZATION ---
+
+            // Auth
+            showSignup.addEventListener('click', () => showPage('signupPage'));
+            showLogin.addEventListener('click', () => showPage('loginPage'));
+            loginForm.addEventListener('submit', handleLogin);
+            signupForm.addEventListener('submit', handleSignup);
+            logoutButton.addEventListener('click', handleLogout);
+
+            // Calculator
+            loanForm.addEventListener('submit', runCalculation);
+            resetBtn.addEventListener('click', resetCalculator);
+            tenureTypeToggle.addEventListener('change', () => updateTenureFields(tenureTypeToggle.checked));
+
+            // Input Sync
+            syncInput('loanAmount', 'loanAmountSlider');
+            syncInput('loanAmountSlider', 'loanAmount');
+            syncInput('interestRate', 'interestRateSlider');
+            syncInput('interestRateSlider', 'interestRate');
+            syncInput('tenure', 'tenureSlider');
+            syncInput('tenureSlider', 'tenure');
+            
+            sliders.forEach(slider => {
+                slider.addEventListener('input', () => updateSliderTrack(slider));
+            });
+            
+            // Any manual form change resets the "update" state
+            loanForm.addEventListener('input', (e) => {
+                if(e.target.id !== 'loanName') resetLoadedLoanState();
+            });
+            
+            // Save/Load
+            saveLoanBtn.addEventListener('click', handleSaveLoan);
+            savedLoansList.addEventListener('click', handleSavedListClick);
+
+            // Theme
+            themeToggle.addEventListener('click', toggleTheme);
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+            }
+
+            // Schedule Toggles
+            monthlyViewBtn.addEventListener('click', () => {
+                currentScheduleView = 'monthly';
+                monthlyViewBtn.classList.add('active');
+                yearlyViewBtn.classList.remove('active');
+                renderScheduleView();
+            });
+            yearlyViewBtn.addEventListener('click', () => {
+                currentScheduleView = 'yearly';
+                yearlyViewBtn.classList.add('active');
+                monthlyViewBtn.classList.remove('active');
+                renderScheduleView();
+            });
+            
+            // Compare
+            compareBtn.addEventListener('click', runComparison);
+
+            // Download
+            downloadBtn.addEventListener('click', downloadCSV);
+
+            // App Initialization
+            function init() {
+                currentUser = localStorage.getItem('emi_currentUser');
+                if (currentUser) {
+                    loadApp();
+                } else {
+                    showPage('loginPage');
+                }
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
